@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #ffe3ef, #ffd1e3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 50px 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px 30px 40px;
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  position: relative;
+}
+
+h1 { margin-top: 0; font-size: 1.7rem; }
+
+.art {
+  width: 260px;
+  height: 260px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 20px;
+}
+
+.buttons { position: relative; height: 140px; margin-top: 10px; }
+
+button {
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: none;
+  font-size: 1.05rem;
+  cursor: pointer;
+  position: absolute;
+  user-select: none;
+  white-space: nowrap;
+  transition: transform 0.05s linear;
+}
+
+#yes {
+  background: linear-gradient(135deg, #ff4d8d, #ff6fa5);
+  color: white;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  box-shadow: 0 10px 25px rgba(255,77,141,0.5);
+  z-index: 10;
+}
+
+#no {
+  background: #eee;
+  color: #555;
+  z-index: 5;
+}
+
+.reveal {
+  margin-top: 120px;
+  display: none;
+  text-align: center;
+}
+
+.reveal img {
+  width: 340px;
+  max-width: 90vw;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,0.25));
+}
+
+.hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.heart {
+  position: absolute;
+  font-size: 24px;
+  animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-120vh) scale(1.6); opacity: 0; }
+}
+
+.confirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.confirmBox {
+  background: white;
+  padding: 24px 32px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.confirmBox button {
+  margin: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Ames, Will you be my Valentine? 💕</h1>
+
+  <img
+    class="art"
+    src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYnpvZ2ZmdXVrZDk5bnp6c2NzNGk3cnp4OWhrcWwxMXJ1eG1hMWVzayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0kxFf7cXiMLyrXNJua/giphy.gif"
+    alt="cute gif">
+
+  <div class="buttons" id="zone">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 😐</button>
+  </div>
+</div>
+
+<div class="reveal" id="reveal">
+  <img src="https://media.giphy.com/media/uqCR0lwETEJzvYymnE/giphy.gif" alt="I love you forever">
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="confirmOverlay" id="confirmOverlay">
+  <div class="confirmBox">
+    <p>You really clicked on no boi ? Are you sure? 😏</p>
+    <button id="confirmYes">Yes</button>
+    <button id="confirmNo">No</button>
+  </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const zone = document.getElementById("zone");
+const reveal = document.getElementById("reveal");
+const hearts = document.getElementById("hearts");
+const confirmOverlay = document.getElementById("confirmOverlay");
+const confirmYes = document.getElementById("confirmYes");
+const confirmNo = document.getElementById("confirmNo");
+
+// Start No next to Yes
+const yesRect = yesBtn.getBoundingClientRect();
+const zoneRect = zone.getBoundingClientRect();
+let noX = yesRect.left - zoneRect.left + yesRect.width + 10;
+let noY = yesRect.top - zoneRect.top;
+noBtn.style.left = noX + "px";
+noBtn.style.top = noY + "px";
+
+// Mouse move - always repel
+zone.addEventListener("mousemove", e => {
+  const rect = zone.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+
+  const btnRect = noBtn.getBoundingClientRect();
+  const noWidth = btnRect.width;
+  const noHeight = btnRect.height;
+
+  const noCenterX = noX + noWidth/2;
+  const noCenterY = noY + noHeight/2;
+
+  let dx = noCenterX - mouseX;
+  let dy = noCenterY - mouseY;
+  let dist = Math.hypot(dx, dy);
+
+  const repelDistance = 150;
+  if(dist < repelDistance){
+    const angle = Math.atan2(dy, dx);
+    const force = (repelDistance - dist)/1.5; // stronger force
+
+    noX += Math.cos(angle) * force;
+    noY += Math.sin(angle) * force;
+
+    noX = Math.max(0, Math.min(zoneRect.width - noWidth, noX));
+    noY = Math.max(0, Math.min(zoneRect.height - noHeight, noY));
+
+    noBtn.style.left = noX + "px";
+    noBtn.style.top = noY + "px";
+  }
+});
+
+// Trap if No clicked
+noBtn.addEventListener("click", e => {
+  e.preventDefault();
+  confirmOverlay.style.display = "flex";
+});
+
+// Confirm Yes on trap
+confirmYes.addEventListener("click", () => {
+  confirmOverlay.style.display = "none";
+  zone.remove();
+  reveal.style.display = "block";
+  reveal.scrollIntoView({behavior: "smooth"});
+  launchHearts();
+});
+
+// Confirm No on trap just closes overlay
+confirmNo.addEventListener("click", () => {
+  confirmOverlay.style.display = "none";
+});
+
+// YES click
+yesBtn.addEventListener("click", () => {
+  zone.remove();
+  reveal.style.display = "block";
+  reveal.scrollIntoView({behavior: "smooth"});
+  launchHearts();
+});
+
+// Hearts
+function launchHearts() {
+  for(let i=0;i<32;i++){
+    const h = document.createElement("div");
+    h.className="heart";
+    h.textContent="💖";
+    h.style.left = Math.random()*100 + "vw";
+    h.style.bottom="-40px";
+    h.style.animationDuration = (3 + Math.random()*2) + "s";
+    hearts.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+  }
+}
+</script>
+</body>
+</html>
